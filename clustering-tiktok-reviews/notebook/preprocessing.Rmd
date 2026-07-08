@@ -1,0 +1,152 @@
+---
+title: "Untitled"
+author: "Putri Ayu Permata Dewi"
+date: "2024-07-02"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#Membaca Library
+```{r}
+library(tidyverse)# general utility & workflow functions
+library(tidytext)# tidy implementation of NLP methods
+library(topicmodels)# for LDA topic modelling
+library(tm)# general text mining functions, making document term
+library(SnowballC)# for stemming
+library(text)
+library(readxl)
+library(e1071)
+library(kernlab)
+library(kknn)
+library(caret)
+library(e1071)
+library(caTools)
+library(magrittr)
+library(party)
+library(kknn)
+library(tokenizers)
+library(tidyverse)
+library(tidytext)
+library(hcandersenr)
+library(stringr)
+library(dplyr)
+library(stopwords)
+library(textdata)
+library(sentimentr)
+library(data.table)
+library(plyr)
+```
+#Membaca Data
+```{r}
+library(tm)
+data<- read.csv("D:/uni's/6th sem/MDTT/review_tiktok.csv")
+View(data)
+```
+#mengubah data menjadi corpus
+```{r}
+corpusdata<-Corpus(VectorSource(data$content))
+inspect(corpusdata[1:5])
+```
+#mengubah huruf menjadi kecil
+```{r}
+casefolding <- tm_map(corpusdata, content_transformer(tolower))
+inspect(casefolding[1:10])
+```
+#menghapus URL
+```{r}
+removeURL<-function(x) gsub("http[^[:space:]]*", "", x)
+data_URL<- tm_map(casefolding,content_transformer(removeURL))
+inspect(data_URL[1:5])
+```
+#menghapus mention
+```{r}
+removemention <- function(x) gsub("@\\S+","",x)
+data_mention <- tm_map(data_URL, removemention)
+inspect(data_mention[1:5])
+```
+#menghapus hastag
+```{r}
+removehashtag<-function(x) gsub("#\\S+","",x)
+data_hashtag <- tm_map(data_mention,removehashtag)
+inspect(data_hashtag[1:5])
+```
+#menghapus tanda baca
+```{r}
+data_punctuation <- tm_map(data_hashtag,content_transformer(removePunctuation))
+inspect(data_punctuation[1:10])
+```
+#menghapus angka
+```{r}
+data_nonumber <- tm_map(data_punctuation, content_transformer(removeNumbers))
+inspect(data_nonumber[1:5])
+```
+#menghapus emot
+```{r}
+removeEmot<- function(x) gsub("[^\x01-\x7F]", "", x)
+data_emot<- tm_map(data_nonumber,content_transformer(removeEmot))
+inspect(data_emot[1:5])
+```
+#membaca data dictionary
+```{r}
+library(readxl)
+data3<-read_excel("D:/uni's/6th sem/MDTT/dictionary.xlsx")
+View(data3)
+```
+#menghapus stopwords
+```{r}
+removestopword<-tm_map(data_emot,removeWords,data3$stopwords)
+inspect(removestopword[1:5])
+```
+#menghilangkan spasi berlebih
+```{r}
+removespace<-tm_map(removestopword,content_transformer(stripWhitespace))
+inspect(removespace[1:5])
+```
+#menyimpan clean data
+```{r}
+cleandata<-data.frame(text=unlist(sapply(removespace,`[`)), tringsAsFactors=F)
+write.csv(cleandata, file="clean_tiktok.csv")
+```
+
+```{r}
+tokenize_words(cleandata$text[1:10])
+tft_tokeen_ngram <- tokenize_ngrams(x = cleandata$text[1:10],
+                                    lowercase = TRUE,
+                                    n = 3L)
+tft_tokeen_ngram
+```
+```{r}
+sample_vector <- c(cleandata$text[1:10])
+sample_tibble <- tibble(text = sample_vector)
+sample_tibble
+```
+```{r}
+token_words <- sample_tibble %>%
+  unnest_tokens(word, text, token = "words", strip_punct=F)
+token_words
+```
+# stemming
+```{r}
+library(devtools)
+library(katadasaR)
+```
+```{r}
+words <- token_words$word
+sapply(words, katadasaR)
+```
+
+
+
+```{r}
+# Simpan data frame ke dalam file CSV
+write.csv(cleandata, "D:/uni's/6th sem/MDTT/cleaned_Tiktok.csv", row.names = FALSE)
+View(cleandata)
+```
+
+```{r}
+
+```
+
